@@ -51,7 +51,7 @@
           outer.right = 5
 
       [mode.main.binding]
-          alt-enter = 'exec-and-forget cd ~ && ${pkgs.alacritty}/bin/alacritty'
+          alt-enter = 'exec-and-forget cd ~ && $HOME/.nix-profile/bin/alacritty'
 
           alt-slash = 'layout tiles horizontal vertical'
           alt-comma = 'layout accordion horizontal vertical'

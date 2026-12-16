@@ -5,7 +5,11 @@
     settings = {
       terminal.shell = {
         program = "${pkgs.zsh}/bin/zsh";
-        args = [ "-l" "-c" "tmux attach-session -t main || tmux new-session -s main; tmux new-window" ];
+        args = [
+          "-l"
+          "-c"
+          ''if [ -n "$(tmux list-clients -t main 2>/dev/null)" ]; then exec tmux new-session; else exec tmux new-session -A -s main; fi''
+        ];
       };
 
       font.size = 20.0;
