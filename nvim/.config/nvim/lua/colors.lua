@@ -1,1 +1,0 @@
--- Neovim color scheme
