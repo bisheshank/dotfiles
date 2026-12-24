@@ -1,80 +1,76 @@
-# Dotfiles (Nix + Home Manager)
+# Dotfiles (Nix + nix-darwin + Home Manager)
 
-Simple, modular Home Manager configuration for macOS, Linux desktop, and headless servers.
+Modular Nix configuration for macOS (`nix-darwin` + Home Manager), Linux desktop, and headless servers.
 
 ## Layout
 
 ```
 .
-├── flake.nix          # Inputs + machine definitions
-├── hosts/             # One small file per computer
-│   ├── macbook.nix    # macOS (base + darwin)
-│   ├── arch.nix       # Linux desktop (base + linux)
-│   └── server.nix     # Headless Linux server (base only)
+├── flake.nix               # Inputs + darwinConfigurations & homeConfigurations
+├── hosts/
+│   ├── macbook/
+│   │   ├── default.nix     # nix-darwin system config (Nix daemon, Touch ID sudo, Homebrew casks)
+│   │   └── home.nix        # MacBook Home Manager config (base + darwin)
+│   ├── arch.nix            # Linux desktop (base + linux)
+│   └── server.nix          # Headless Linux server (base only)
 └── modules/
-    ├── base.nix       # Shared CLI/editor config imported by every host
-    ├── darwin.nix     # macOS desktop (AeroSpace, Karabiner, skhd, Homebrew, GUI apps)
-    ├── linux.nix      # Linux desktop (Sway, GUI apps)
+    ├── base.nix            # Shared CLI/editor config imported by every host
+    ├── darwin.nix          # macOS user config (AeroSpace, Karabiner, Alacritty, Qutebrowser, fonts)
+    ├── linux.nix           # Linux desktop (Sway, Alacritty, Qutebrowser)
     ├── alacritty.nix
     ├── git.nix
     ├── htop.nix
-    ├── nvim.nix
-    ├── packages.nix
+    ├── nvim/               # Modular Nixvim config
+    │   ├── default.nix     # Options, colorscheme, autocmds
+    │   ├── keymaps.nix     # Keybindings
+    │   ├── lsp.nix         # LSP, completion, formatting, linting, Treesitter, DAP
+    │   └── plugins.nix     # UI & editor plugins
+    ├── packages.nix        # Shared CLI & dev tools
     ├── qutebrowser.nix
     ├── scripts.nix
-    ├── shell.nix
+    ├── shell.nix           # Zsh (XDG dotDir), Bash, bat, fzf, direnv
     ├── ssh.nix
     └── tmux.nix
 ```
 
 ## Apply on a Machine
 
-```bash
-# On this MacBook (auto-matches your username, or specify #macbook):
-home-manager switch --flake ~/dev/dotfiles#macbook
+### macOS (`nix-darwin` + Home Manager)
 
-# On Arch Linux desktop:
+First-time activation (if `/etc/nix/nix.conf`, `/etc/bashrc`, `/etc/zshrc`, or `/etc/zprofile` conflict, move them to `*.before-nix-darwin` first):
+
+```bash
+sudo nix --extra-experimental-features 'nix-command flakes' run nix-darwin/master#darwin-rebuild -- switch --flake ~/dev/dotfiles#macbook
+```
+
+Subsequent updates:
+
+```bash
+sudo darwin-rebuild switch --flake ~/dev/dotfiles#macbook
+```
+
+### Linux (Standalone Home Manager)
+
+```bash
+# Arch Linux desktop:
 home-manager switch --flake ~/dev/dotfiles#arch
 
-# On a headless Linux server:
+# Headless Linux server:
 home-manager switch --flake ~/dev/dotfiles#server
 ```
 
-On a brand-new machine that has Nix installed but not `home-manager` yet:
+On a brand-new machine with Nix installed:
 
 ```bash
 nix run home-manager -- switch --flake ~/dev/dotfiles#<host>
 ```
 
-## Add a New Computer
+## Updating
 
-1. Create `hosts/<name>.nix` importing the modules you want (plus any per-machine overrides):
-
-   ```nix
-   { lib, pkgs, ... }:
-   {
-     imports = [
-       ../modules/base.nix
-       ../modules/darwin.nix # or ../modules/linux.nix, or omit for headless
-     ];
-
-     # Optional per-machine overrides:
-     # programs.git.settings.user.email = lib.mkForce "work@company.com";
-     # home.packages = with pkgs; [ kubectl ];
-   }
-   ```
-
-2. Register it in `flake.nix` under `homeConfigurations`:
-
-   ```nix
-   work = mkHome {
-     system = "aarch64-darwin"; # or "x86_64-linux" / "aarch64-linux"
-     username = "your-username";
-     host = ./hosts/work.nix;
-   };
-   ```
-
-3. Stage new files (`git add .`) and run `home-manager switch --flake ~/dev/dotfiles#work`.
+```bash
+nix flake update --flake ~/dev/dotfiles
+sudo darwin-rebuild switch --flake ~/dev/dotfiles#macbook
+```
 
 ## Local / Private Configs
 

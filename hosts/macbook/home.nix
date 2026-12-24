@@ -1,8 +1,8 @@
 { ... }:
 {
   imports = [
-    ../modules/base.nix
-    ../modules/darwin.nix
+    ../../modules/base.nix
+    ../../modules/darwin.nix
   ];
 
   # Machine-specific overrides go here, e.g.:

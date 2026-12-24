@@ -1,14 +1,31 @@
 { pkgs, ... }:
 {
   home.packages = with pkgs; [
-    ripgrep
+    # Core CLI utilities
+    coreutils
+    curl
+    fastfetch
     fd
+    ranger
+    ripgrep
+    tokei
     tree
     wget
-    curl
-    ranger
+
+    # Documents & writing
+    pandoc
+    typst
+
+    # Languages & runtimes
+    bun
     go
-    rustup
     nodejs
+    rustup
+    uv
+
+    # Cloud & AI CLIs
+    claude-code
+    kubectl
+    opencode
   ];
 }

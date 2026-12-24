@@ -1,8 +1,12 @@
 {
-  description = "Bisheshank's multi-machine Home Manager dotfiles";
+  description = "Bisheshank's multi-machine nix-darwin + Home Manager dotfiles";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nix-darwin = {
+      url = "github:nix-darwin/nix-darwin/master";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -13,11 +17,17 @@
     };
   };
 
-  outputs = { self, nixpkgs, home-manager, nixvim, ... }:
+  outputs = { self, nixpkgs, nix-darwin, home-manager, nixvim, ... }:
     let
+      mkPkgs = system:
+        import nixpkgs {
+          inherit system;
+          config.allowUnfree = true;
+        };
+
       mkHome = { system, username, host }:
         let
-          pkgs = nixpkgs.legacyPackages.${system};
+          pkgs = mkPkgs system;
           homeDirectory =
             if pkgs.stdenv.hostPlatform.isDarwin
             then "/Users/${username}"
@@ -38,24 +48,46 @@
         };
     in
     {
+      # macOS system + Home Manager configuration (apply with `sudo darwin-rebuild switch --flake ~/dev/dotfiles#macbook`)
+      darwinConfigurations = {
+        macbook = nix-darwin.lib.darwinSystem {
+          system = "aarch64-darwin";
+          modules = [
+            ./hosts/macbook
+            home-manager.darwinModules.home-manager
+            {
+              home-manager = {
+                useGlobalPkgs = true;
+                useUserPackages = true;
+                backupFileExtension = "hm-backup";
+                users."bisheshankc.aryal" = {
+                  imports = [
+                    nixvim.homeModules.nixvim
+                    ./hosts/macbook/home.nix
+                  ];
+                  home.stateVersion = "25.11";
+                };
+              };
+            }
+          ];
+        };
+      };
+
+      # Standalone Home Manager configurations (macOS user-only fallback + Linux hosts)
       homeConfigurations = {
-        # Primary MacBook Pro (Apple Silicon)
         macbook = mkHome {
           system = "aarch64-darwin";
           username = "bisheshankc.aryal";
-          host = ./hosts/macbook.nix;
+          host = ./hosts/macbook/home.nix;
         };
-        # Default alias for `home-manager switch --flake ~/dev/dotfiles` on this Mac
         "bisheshankc.aryal" = self.homeConfigurations.macbook;
 
-        # Arch Linux desktop (Sway + GUI tools)
         arch = mkHome {
           system = "x86_64-linux";
           username = "bisheshank";
           host = ./hosts/arch.nix;
         };
 
-        # Headless Linux server (CLI + editor only, no GUI)
         server = mkHome {
           system = "x86_64-linux";
           username = "bisheshank";

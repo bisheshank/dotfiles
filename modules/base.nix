@@ -5,7 +5,7 @@
     ./ssh.nix
     ./shell.nix
     ./tmux.nix
-    ./nvim.nix
+    ./nvim
     ./htop.nix
     ./packages.nix
     ./scripts.nix

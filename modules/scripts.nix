@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 let
   gitlazy = pkgs.writeShellScriptBin "gitlazy" ''
     set -e
@@ -28,80 +28,6 @@ let
     git push origin "$branch"
 
     echo "All done!"
-  '';
-
-  pathadd = pkgs.writeShellScriptBin "pathadd" ''
-    print_usage() {
-      cat <<EOF
-    Usage: pathadd [options] <directory>
-
-    This script safely adds a directory to your PATH.
-
-    Options:
-      -f, --front    Add the directory to the front of the PATH
-      -s, --save     Save the change to your .zshrc file
-      -h, --help     Show this help message
-    EOF
-    }
-
-    POSITION="end"
-    SAVE_TO_ZSHRC="no"
-
-    while [ $# -gt 0 ]; do
-      case $1 in
-        -f|--front)
-          POSITION="front"
-          shift
-          ;;
-        -s|--save)
-          SAVE_TO_ZSHRC="yes"
-          shift
-          ;;
-        -h|--help)
-          print_usage
-          exit 0
-          ;;
-        -*)
-          echo "Unknown option: $1"
-          print_usage
-          exit 1
-          ;;
-        *)
-          DIRECTORY=$1
-          shift
-          ;;
-      esac
-    done
-
-    if [ -z "$DIRECTORY" ]; then
-      echo "Error: No directory specified."
-      print_usage
-      exit 1
-    fi
-
-    if [ ! -d "$DIRECTORY" ]; then
-      echo "Error: Directory '$DIRECTORY' does not exist."
-      exit 1
-    fi
-
-    case ":$PATH:" in
-      *":$DIRECTORY:"*)
-        echo "Directory '$DIRECTORY' is already in the PATH."
-        ;;
-      *)
-        if [ "$POSITION" = "front" ]; then
-          PATH="$DIRECTORY:$PATH"
-        else
-          PATH="$PATH:$DIRECTORY"
-        fi
-        export PATH
-        echo "Directory '$DIRECTORY' added to PATH."
-        ;;
-    esac
-
-    if [ "$SAVE_TO_ZSHRC" = "yes" ]; then
-      echo "Note: ~/.zshrc is managed by Home Manager; add '$DIRECTORY' to home.sessionPath in modules/shell.nix."
-    fi
   '';
 
   start_openvpn = pkgs.writeShellScriptBin "start_openvpn" ''
@@ -192,24 +118,12 @@ let
       rm -f "$PID_FILE"
     fi
   '';
-
-  tmux-smart-attach = pkgs.writeShellScriptBin "tmux-smart-attach" ''
-    session="main"
-
-    if ! tmux has-session -t "$session" 2>/dev/null; then
-      tmux new-session -d -s "$session"
-    fi
-
-    tmux attach-session -t "$session"
-  '';
 in
 {
-  home.packages = [
-    gitlazy
-    pathadd
-    start_openvpn
-    status_openvpn
-    stop_openvpn
-    tmux-smart-attach
-  ];
+  home.packages = [ gitlazy ]
+    ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+      start_openvpn
+      status_openvpn
+      stop_openvpn
+    ];
 }
