@@ -68,8 +68,8 @@ nix run home-manager -- switch --flake ~/dev/dotfiles#<host>
 ## Updating
 
 ```bash
-nix flake update --flake ~/dev/dotfiles
-sudo darwin-rebuild switch --flake ~/dev/dotfiles#macbook
+nixup      # nix flake update + rebuild/switch
+nixswitch  # rebuild/switch without updating flake.lock
 ```
 
 ## Local / Private Configs

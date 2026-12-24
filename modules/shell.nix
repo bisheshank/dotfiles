@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 {
   home.sessionPath = [
     "$HOME/.local/bin"
@@ -34,6 +34,16 @@
     # Better tools
     cat = "bat --paging=never -pp --theme=TwoDark";
     search = "nvim $(fzf -m --preview=\"cat {}\")";
+
+    # Nix dotfiles rebuild & update
+    nixswitch =
+      if pkgs.stdenv.hostPlatform.isDarwin
+      then "sudo darwin-rebuild switch --flake ~/dev/dotfiles#macbook"
+      else "home-manager switch --flake ~/dev/dotfiles";
+    nixup =
+      if pkgs.stdenv.hostPlatform.isDarwin
+      then "nix flake update --flake ~/dev/dotfiles && sudo darwin-rebuild switch --flake ~/dev/dotfiles#macbook"
+      else "nix flake update --flake ~/dev/dotfiles && home-manager switch --flake ~/dev/dotfiles";
   };
 
   programs.bat = {
@@ -91,7 +101,7 @@
 
     profileExtra = lib.mkAfter ''
       # Keep Nix packages ahead of macOS path_helper (/usr/bin) and Homebrew
-      export PATH="$HOME/.nix-profile/bin:/run/current-system/sw/bin:/nix/var/nix/profiles/default/bin:$PATH"
+      export PATH="/etc/profiles/per-user/$USER/bin:$HOME/.nix-profile/bin:/run/current-system/sw/bin:/nix/var/nix/profiles/default/bin:$PATH"
     '';
 
     initContent = ''
