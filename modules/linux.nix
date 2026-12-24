@@ -1,7 +1,7 @@
 { pkgs, ... }:
 {
   imports = [
-    ./alacritty.nix
+    ./ghostty.nix
     ./qutebrowser.nix
   ];
 
@@ -12,7 +12,7 @@
       set $down j
       set $up k
       set $right l
-      set $term ${pkgs.alacritty}/bin/alacritty
+      set $term ${pkgs.ghostty}/bin/ghostty
       set $menu dmenu_path | dmenu | xargs swaymsg exec --
 
       output * bg #77928E solid_color

@@ -15,9 +15,9 @@ Modular Nix configuration for macOS (`nix-darwin` + Home Manager), Linux desktop
 │   └── server.nix          # Headless Linux server (base only)
 └── modules/
     ├── base.nix            # Shared CLI/editor config imported by every host
-    ├── darwin.nix          # macOS user config (AeroSpace, Karabiner, Alacritty, Qutebrowser, fonts)
-    ├── linux.nix           # Linux desktop (Sway, Alacritty, Qutebrowser)
-    ├── alacritty.nix
+    ├── darwin.nix          # macOS user config (AeroSpace, Karabiner, Ghostty, Qutebrowser, fonts)
+    ├── linux.nix           # Linux desktop (Sway, Ghostty, Qutebrowser)
+    ├── ghostty.nix
     ├── git.nix
     ├── htop.nix
     ├── nvim/               # Modular Nixvim config

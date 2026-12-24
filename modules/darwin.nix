@@ -1,7 +1,7 @@
 { pkgs, ... }:
 {
   imports = [
-    ./alacritty.nix
+    ./ghostty.nix
     ./qutebrowser.nix
   ];
 
@@ -33,7 +33,7 @@
     "aerospace/aerospace.toml".text = ''
       after-login-command = []
       after-startup-command = []
-      start-at-login = false
+      start-at-login = true
 
       enable-normalization-flatten-containers = true
       enable-normalization-opposite-orientation-for-nested-containers = true
@@ -57,7 +57,7 @@
           outer.right = 5
 
       [mode.main.binding]
-          alt-enter = 'exec-and-forget open -n "$HOME/Applications/Home Manager Apps/Alacritty.app" --args --working-directory "$HOME"'
+          alt-enter = 'exec-and-forget open -na /Applications/Ghostty.app'
 
           alt-slash = 'layout tiles horizontal vertical'
           alt-comma = 'layout accordion horizontal vertical'
