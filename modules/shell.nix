@@ -44,6 +44,12 @@
       if pkgs.stdenv.hostPlatform.isDarwin
       then "nix flake update --flake ~/dev/dotfiles && sudo darwin-rebuild switch --flake ~/dev/dotfiles#macbook"
       else "nix flake update --flake ~/dev/dotfiles && home-manager switch --flake ~/dev/dotfiles";
+
+    # Tailscale
+    ts = "tailscale status";
+    tsnodes = "tailscale exit-node list";
+    tsexit = "sudo tailscale set --exit-node=apple-tv --exit-node-allow-lan-access=true";
+    tsexitoff = "sudo tailscale set --exit-node=";
   };
 
   programs.bat = {
