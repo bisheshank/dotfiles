@@ -14,6 +14,9 @@
     display = 5;
   };
 
+  # Shiny Ditto MOTD banner
+  environment.etc."motd".text = builtins.readFile ./ditto;
+
   # System-wide CLI + Intel macOS GUI apps (installed into /Applications/Nix Apps)
   environment.systemPackages = with pkgs; [
     aerospace
