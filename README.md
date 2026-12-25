@@ -9,15 +9,16 @@ Modular Nix configuration for macOS (`nix-darwin` + Home Manager), Linux desktop
 ├── flake.nix               # Inputs + darwinConfigurations & homeConfigurations
 ├── hosts/
 │   ├── macbook/
-│   │   ├── default.nix     # nix-darwin system config (Nix daemon, Touch ID sudo, Homebrew casks)
+│   │   ├── default.nix     # Apple Silicon MacBook specifics (Nix daemon, Homebrew casks)
 │   │   └── home.nix        # MacBook Home Manager config (base + darwin)
 │   ├── macbook-intel/
-│   │   ├── default.nix     # Intel MacBook ("ditto" home server, 26.05 pinned, Lix, Tailscale, no Homebrew)
+│   │   ├── default.nix     # Intel MacBook ("ditto" home server, 26.05 pinned, Lix, no Homebrew)
 │   │   └── home.nix        # Intel MacBook Home Manager config (base + darwin)
 │   ├── arch.nix            # Linux desktop (base + linux)
 │   └── server.nix          # Headless Linux server (base only)
 └── modules/
     ├── base.nix            # Shared CLI/editor config imported by every host
+    ├── darwin-system.nix   # Shared nix-darwin system config (Tailscale, Zsh, dock defaults)
     ├── darwin.nix          # macOS user config (AeroSpace, Karabiner, Ghostty, Qutebrowser, fonts)
     ├── linux.nix           # Linux desktop (Sway, Ghostty, Qutebrowser)
     ├── ghostty.nix

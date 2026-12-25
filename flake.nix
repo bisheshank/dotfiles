@@ -80,24 +80,28 @@
           nixvimInput = nixvim;
           inherit system username host;
         };
-    in
-    {
-      # macOS system + Home Manager configuration (apply with `sudo darwin-rebuild switch --flake ~/dev/dotfiles#macbook`)
-      darwinConfigurations = {
-        macbook = nix-darwin.lib.darwinSystem {
-          system = "aarch64-darwin";
+
+      mkDarwinWith = { darwinInput, hmInput, nixvimInput, system, username, hostDir }:
+        darwinInput.lib.darwinSystem {
+          inherit system;
           modules = [
-            ./hosts/macbook
-            home-manager.darwinModules.home-manager
+            ./modules/darwin-system.nix
+            hostDir
+            hmInput.darwinModules.home-manager
             {
+              system.primaryUser = username;
+              users.users.${username} = {
+                name = username;
+                home = "/Users/${username}";
+              };
               home-manager = {
                 useGlobalPkgs = true;
                 useUserPackages = true;
                 backupFileExtension = "hm-backup";
-                users."bisheshankc.aryal" = {
+                users.${username} = {
                   imports = [
-                    nixvim.homeModules.nixvim
-                    ./hosts/macbook/home.nix
+                    nixvimInput.homeModules.nixvim
+                    (hostDir + "/home.nix")
                   ];
                   home.stateVersion = "25.11";
                 };
@@ -106,26 +110,30 @@
           ];
         };
 
-        macbook-intel = nix-darwin-intel.lib.darwinSystem {
+      mkDarwin = { system, username, hostDir }:
+        mkDarwinWith {
+          darwinInput = nix-darwin;
+          hmInput = home-manager;
+          nixvimInput = nixvim;
+          inherit system username hostDir;
+        };
+    in
+    {
+      # macOS system + Home Manager configuration (apply with `sudo darwin-rebuild switch --flake ~/dev/dotfiles#macbook`)
+      darwinConfigurations = {
+        macbook = mkDarwin {
+          system = "aarch64-darwin";
+          username = "bisheshankc.aryal";
+          hostDir = ./hosts/macbook;
+        };
+
+        macbook-intel = mkDarwinWith {
+          darwinInput = nix-darwin-intel;
+          hmInput = home-manager-intel;
+          nixvimInput = nixvim-intel;
           system = "x86_64-darwin";
-          modules = [
-            ./hosts/macbook-intel
-            home-manager-intel.darwinModules.home-manager
-            {
-              home-manager = {
-                useGlobalPkgs = true;
-                useUserPackages = true;
-                backupFileExtension = "hm-backup";
-                users.home = {
-                  imports = [
-                    nixvim-intel.homeModules.nixvim
-                    ./hosts/macbook-intel/home.nix
-                  ];
-                  home.stateVersion = "25.11";
-                };
-              };
-            }
-          ];
+          username = "home";
+          hostDir = ./hosts/macbook-intel;
         };
         ditto = self.darwinConfigurations.macbook-intel;
       };
