@@ -1,4 +1,26 @@
 { config, lib, options, pkgs, ... }:
+let
+  rotomFn = ''
+    # Toggle rotom Tailscale exit node (`rotom` to enable, `rotom stop|off` to disable)
+    rotom() {
+      case "''${1:-}" in
+        ""|on|start)
+          sudo tailscale set --exit-node=rotom --exit-node-allow-lan-access=true
+          ;;
+        off|stop)
+          sudo tailscale set --exit-node=
+          ;;
+        status)
+          tailscale exit-node list
+          ;;
+        *)
+          echo "usage: rotom [start|on|stop|off|status]" >&2
+          return 1
+          ;;
+      esac
+    }
+  '';
+in
 {
   options.dotfiles.host = lib.mkOption {
     type = lib.types.str;
@@ -56,7 +78,6 @@
       ts = "tailscale status";
       tsnodes = "tailscale exit-node list";
       tsexit = "sudo tailscale set --exit-node=rotom --exit-node-allow-lan-access=true";
-      rotom = "sudo tailscale set --exit-node=rotom --exit-node-allow-lan-access=true";
       tsexitoff = "sudo tailscale set --exit-node=";
     };
 
@@ -171,6 +192,8 @@
           mkcd() {
             mkdir -p "$1" && cd "$1"
           }
+
+          ${rotomFn}
         ''
       ];
     };
@@ -184,6 +207,8 @@
         fi
         [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
       '';
+
+      initExtra = rotomFn;
     };
   };
 }
