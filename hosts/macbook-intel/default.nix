@@ -7,6 +7,20 @@
     home = "/Users/home";
   };
 
+  # Hostname & home-server networking
+  networking = {
+    computerName = "ditto";
+    hostName = "ditto";
+    localHostName = "ditto";
+    wakeOnLan.enable = true;
+  };
+
+  # Keep the laptop awake as a home server while letting the display sleep
+  power.sleep = {
+    computer = "never";
+    display = 5;
+  };
+
   # System-wide CLI + Intel macOS GUI apps (installed into /Applications/Nix Apps)
   environment.systemPackages = with pkgs; [
     aerospace
@@ -32,6 +46,12 @@
 
   # Homebrew dropped Intel macOS support
   homebrew.enable = false;
+
+  # macOS system defaults
+  system.defaults.dock = {
+    autohide = true;
+    orientation = "right";
+  };
 
   system.stateVersion = 6;
 }

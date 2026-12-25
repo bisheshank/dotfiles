@@ -5,7 +5,9 @@
     ../../modules/darwin.nix
   ];
 
-  # Machine-specific overrides go here, e.g.:
-  # programs.git.settings.user.email = lib.mkForce "work@example.com";
-  # home.packages = with pkgs; [ ... ];
+  # Quick shortcuts to the home server (ditto) over Tailscale
+  home.shellAliases = {
+    ditto-files = "open smb://home@ditto";
+    ditto-screen = "open vnc://ditto";
+  };
 }

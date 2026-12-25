@@ -127,6 +127,7 @@
             }
           ];
         };
+        ditto = self.darwinConfigurations.macbook-intel;
       };
 
       # Standalone Home Manager configurations (macOS user-only fallback + Linux hosts)
@@ -147,6 +148,7 @@
           host = ./hosts/macbook-intel/home.nix;
         };
         home = self.homeConfigurations.macbook-intel;
+        ditto = self.homeConfigurations.macbook-intel;
 
         arch = mkHome {
           system = "x86_64-linux";

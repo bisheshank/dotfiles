@@ -8,6 +8,11 @@
     includes = [ "~/.ssh/config.local" ];
 
     settings = {
+      ditto = {
+        HostName = "ditto";
+        User = "home";
+      };
+
       "*" = {
         IdentityFile = "~/.ssh/id_ed25519";
         IdentitiesOnly = "yes";
