@@ -9,14 +9,13 @@
 
     settings = {
       "*" = {
-        IdentityFile = "~/.ssh/id_rsa";
-        AddKeysToAgent = "yes";
-        ForwardAgent = "yes";
-        Port = 22;
-      };
-
-      "github.com" = {
         IdentityFile = "~/.ssh/id_ed25519";
+        IdentitiesOnly = "yes";
+        AddKeysToAgent = "yes";
+        ForwardAgent = "no";
+        ServerAliveInterval = 60;
+        ServerAliveCountMax = 3;
+        Port = 22;
       };
     };
   };
