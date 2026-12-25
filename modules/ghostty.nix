@@ -29,8 +29,8 @@ in
 
       # Rose Pine Dawn theme
       theme = "Rose Pine Dawn";
-      cursor-color = "#cecacd";
-      cursor-text = "#575279";
+      cursor-color = "#575279";
+      cursor-text = "#faf4ed";
     }
     // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
       macos-titlebar-style = "hidden";
