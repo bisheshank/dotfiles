@@ -1,4 +1,4 @@
-{ lib, pkgs, ... }:
+{ config, lib, options, pkgs, ... }:
 let
   tmuxLaunch = pkgs.writeShellScript "ghostty-tmux" ''
     exec ${pkgs.zsh}/bin/zsh -l -c 'if [ -n "$(tmux list-clients -t main 2>/dev/null)" ]; then exec tmux new-session; else exec tmux new-session -A -s main; fi'
@@ -7,8 +7,9 @@ in
 {
   programs.ghostty = {
     enable = true;
-    # On macOS Ghostty is managed via Homebrew cask; on Linux use nixpkgs
-    package = if pkgs.stdenv.hostPlatform.isDarwin then null else pkgs.ghostty;
+    # Manage the Ghostty binary via the host OS (Homebrew/nix-darwin on macOS, pacman on Arch
+    # to avoid nixGL GPU issues); NixOS hosts can override with `pkgs.ghostty`.
+    package = lib.mkDefault null;
     enableZshIntegration = true;
 
     settings = {
@@ -38,5 +39,8 @@ in
     // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
       window-decoration = false;
     };
+  }
+  // lib.optionalAttrs (options.programs.ghostty ? systemd) {
+    systemd.enable = lib.mkDefault (config.programs.ghostty.package != null);
   };
 }

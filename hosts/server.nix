@@ -4,4 +4,6 @@
   imports = [
     ../modules/base.nix
   ];
+
+  dotfiles.host = "server";
 }

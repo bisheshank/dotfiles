@@ -165,6 +165,7 @@
           username = "bisheshank";
           host = ./hosts/arch.nix;
         };
+        bisheshank = self.homeConfigurations.arch;
 
         server = mkHome {
           system = "x86_64-linux";

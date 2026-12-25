@@ -5,6 +5,12 @@
     ./qutebrowser.nix
   ];
 
+  fonts.fontconfig.enable = true;
+
+  home.packages = with pkgs; [
+    nerd-fonts.sauce-code-pro
+  ];
+
   xdg.configFile = {
     "sway/config".text = ''
       set $mod Mod4
@@ -12,7 +18,7 @@
       set $down j
       set $up k
       set $right l
-      set $term ${pkgs.ghostty}/bin/ghostty
+      set $term ghostty
       set $menu dmenu_path | dmenu | xargs swaymsg exec --
 
       output * bg #77928E solid_color
@@ -124,7 +130,7 @@
       # Lid switch
       set $laptop eDP-1
       bindswitch --reload --locked lid:on output $laptop disable
-      bindswitch --reload --locked lid:off output $laptop disable
+      bindswitch --reload --locked lid:off output $laptop enable
 
       # Volume
       bindsym XF86AudioRaiseVolume exec pactl set-sink-volume @DEFAULT_SINK@ +5%
