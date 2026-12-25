@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 {
   programs.nixvim = {
     plugins = {
@@ -171,6 +171,8 @@
         ];
         indent = {
           enable = true;
+        }
+        // lib.optionalAttrs (lib.versionAtLeast lib.version "26.11") {
           disable = [ "ruby" ];
         };
         settings = {

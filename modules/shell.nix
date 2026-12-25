@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, options, pkgs, ... }:
 {
   home.sessionPath = [
     "$HOME/.local/bin"
@@ -57,10 +57,17 @@
     config.theme = "TwoDark";
   };
 
+  home.sessionVariables = lib.optionalAttrs (!(options.programs.fzf ? historyWidget)) {
+    # Let Atuin own Ctrl+R while fzf keeps Ctrl+T and Alt+C (Home Manager 26.05)
+    FZF_CTRL_R_COMMAND = "";
+  };
+
   programs.fzf = {
     enable = true;
     enableZshIntegration = true;
     enableBashIntegration = true;
+  }
+  // lib.optionalAttrs (options.programs.fzf ? historyWidget) {
     # Let Atuin own Ctrl+R while fzf keeps Ctrl+T and Alt+C
     historyWidget.command = "";
   };

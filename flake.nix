@@ -15,28 +15,54 @@
       url = "github:nix-community/nixvim";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Pinned 26.05 inputs for Intel macOS (last release with x86_64-darwin binary cache)
+    nixpkgs-intel.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
+    nix-darwin-intel = {
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+      inputs.nixpkgs.follows = "nixpkgs-intel";
+    };
+    home-manager-intel = {
+      url = "github:nix-community/home-manager/release-26.05";
+      inputs.nixpkgs.follows = "nixpkgs-intel";
+    };
+    nixvim-intel = {
+      url = "github:nix-community/nixvim/nixos-26.05";
+      inputs.nixpkgs.follows = "nixpkgs-intel";
+    };
   };
 
-  outputs = { self, nixpkgs, nix-darwin, home-manager, nixvim, ... }:
+  outputs =
+    { self
+    , nixpkgs
+    , nix-darwin
+    , home-manager
+    , nixvim
+    , nixpkgs-intel
+    , nix-darwin-intel
+    , home-manager-intel
+    , nixvim-intel
+    , ...
+    }:
     let
-      mkPkgs = system:
-        import nixpkgs {
+      mkPkgsFrom = pkgsInput: system:
+        import pkgsInput {
           inherit system;
           config.allowUnfree = true;
         };
 
-      mkHome = { system, username, host }:
+      mkHomeWith = { pkgsInput, hmInput, nixvimInput, system, username, host }:
         let
-          pkgs = mkPkgs system;
+          pkgs = mkPkgsFrom pkgsInput system;
           homeDirectory =
             if pkgs.stdenv.hostPlatform.isDarwin
             then "/Users/${username}"
             else "/home/${username}";
         in
-        home-manager.lib.homeManagerConfiguration {
+        hmInput.lib.homeManagerConfiguration {
           inherit pkgs;
           modules = [
-            nixvim.homeModules.nixvim
+            nixvimInput.homeModules.nixvim
             {
               home = {
                 inherit username homeDirectory;
@@ -45,6 +71,14 @@
             }
             host
           ];
+        };
+
+      mkHome = { system, username, host }:
+        mkHomeWith {
+          pkgsInput = nixpkgs;
+          hmInput = home-manager;
+          nixvimInput = nixvim;
+          inherit system username host;
         };
     in
     {
@@ -71,6 +105,28 @@
             }
           ];
         };
+
+        macbook-intel = nix-darwin-intel.lib.darwinSystem {
+          system = "x86_64-darwin";
+          modules = [
+            ./hosts/macbook-intel
+            home-manager-intel.darwinModules.home-manager
+            {
+              home-manager = {
+                useGlobalPkgs = true;
+                useUserPackages = true;
+                backupFileExtension = "hm-backup";
+                users.home = {
+                  imports = [
+                    nixvim-intel.homeModules.nixvim
+                    ./hosts/macbook-intel/home.nix
+                  ];
+                  home.stateVersion = "25.11";
+                };
+              };
+            }
+          ];
+        };
       };
 
       # Standalone Home Manager configurations (macOS user-only fallback + Linux hosts)
@@ -81,6 +137,16 @@
           host = ./hosts/macbook/home.nix;
         };
         "bisheshankc.aryal" = self.homeConfigurations.macbook;
+
+        macbook-intel = mkHomeWith {
+          pkgsInput = nixpkgs-intel;
+          hmInput = home-manager-intel;
+          nixvimInput = nixvim-intel;
+          system = "x86_64-darwin";
+          username = "home";
+          host = ./hosts/macbook-intel/home.nix;
+        };
+        home = self.homeConfigurations.macbook-intel;
 
         arch = mkHome {
           system = "x86_64-linux";

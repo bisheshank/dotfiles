@@ -11,6 +11,9 @@ Modular Nix configuration for macOS (`nix-darwin` + Home Manager), Linux desktop
 │   ├── macbook/
 │   │   ├── default.nix     # nix-darwin system config (Nix daemon, Touch ID sudo, Homebrew casks)
 │   │   └── home.nix        # MacBook Home Manager config (base + darwin)
+│   ├── macbook-intel/
+│   │   ├── default.nix     # Intel MacBook nix-darwin config (26.05 pinned, Lix, Tailscale, no Homebrew)
+│   │   └── home.nix        # Intel MacBook Home Manager config (base + darwin)
 │   ├── arch.nix            # Linux desktop (base + linux)
 │   └── server.nix          # Headless Linux server (base only)
 └── modules/
@@ -47,6 +50,8 @@ Subsequent updates:
 
 ```bash
 sudo darwin-rebuild switch --flake ~/dev/dotfiles#macbook
+# Intel MacBook:
+sudo darwin-rebuild switch --flake ~/dev/dotfiles#macbook-intel
 ```
 
 ### Linux (Standalone Home Manager)
