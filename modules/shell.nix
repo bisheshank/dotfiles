@@ -56,6 +56,7 @@
       ts = "tailscale status";
       tsnodes = "tailscale exit-node list";
       tsexit = "sudo tailscale set --exit-node=rotom --exit-node-allow-lan-access=true";
+      rotom = "sudo tailscale set --exit-node=rotom --exit-node-allow-lan-access=true";
       tsexitoff = "sudo tailscale set --exit-node=";
     };
 
