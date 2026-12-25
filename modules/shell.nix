@@ -55,6 +55,8 @@
     enable = true;
     enableZshIntegration = true;
     enableBashIntegration = true;
+    # Let Atuin own Ctrl+R while fzf keeps Ctrl+T and Alt+C
+    historyWidget.command = "";
   };
 
   programs.direnv = {
@@ -64,10 +66,25 @@
     enableBashIntegration = true;
   };
 
+  programs.zoxide = {
+    enable = true;
+    enableZshIntegration = true;
+    enableBashIntegration = true;
+  };
+
+  programs.atuin = {
+    enable = true;
+    enableZshIntegration = true;
+    enableBashIntegration = true;
+    # Keep Up/Down arrow bound to zsh-history-substring-search; Ctrl+R opens Atuin
+    flags = [ "--disable-up-arrow" ];
+  };
+
   programs.zsh = {
     enable = true;
     dotDir = "${config.xdg.configHome}/zsh";
     enableCompletion = true;
+    autosuggestion.enable = true;
     syntaxHighlighting.enable = true;
     historySubstringSearch.enable = true;
 
@@ -81,7 +98,6 @@
         "git"
         "fzf"
         "colored-man-pages"
-        "z"
       ];
     };
 
@@ -104,27 +120,38 @@
       export PATH="/etc/profiles/per-user/$USER/bin:$HOME/.nix-profile/bin:/run/current-system/sw/bin:/nix/var/nix/profiles/default/bin:$PATH"
     '';
 
-    initContent = ''
-      # Preferred editor for local and remote sessions
-      if [[ -n $SSH_CONNECTION ]]; then
-        export EDITOR='vim'
-        PROMPT="%F{yellow}SSH@%M "$PROMPT
-      else
-        export EDITOR='nvim'
-      fi
+    initContent = lib.mkMerge [
+      # Load fzf-tab after oh-my-zsh (800) and fzf (910), before syntax-highlighting (1200)
+      (lib.mkOrder 950 ''
+        source ${pkgs.zsh-fzf-tab}/share/fzf-tab/fzf-tab.plugin.zsh
+        zstyle ':completion:*:git-checkout:*' sort false
+        zstyle ':completion:*' menu no
+        zstyle ':fzf-tab:complete:cd:*' fzf-preview 'ls -1 --color=always $realpath 2>/dev/null || ls -1 $realpath'
+        zstyle ':fzf-tab:complete:__zoxide_z:*' fzf-preview 'ls -1 --color=always $realpath 2>/dev/null || ls -1 $realpath'
+      '')
 
-      # pyenv (if installed)
-      export PYENV_ROOT="$HOME/.pyenv"
-      [[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
-      if command -v pyenv >/dev/null 2>&1; then
-        eval "$(pyenv init - zsh)"
-      fi
+      ''
+        # Preferred editor for local and remote sessions
+        if [[ -n $SSH_CONNECTION ]]; then
+          export EDITOR='vim'
+          PROMPT="%F{yellow}SSH@%M "$PROMPT
+        else
+          export EDITOR='nvim'
+        fi
 
-      # Make directory and cd into it
-      mkcd() {
-        mkdir -p "$1" && cd "$1"
-      }
-    '';
+        # pyenv (if installed)
+        export PYENV_ROOT="$HOME/.pyenv"
+        [[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
+        if command -v pyenv >/dev/null 2>&1; then
+          eval "$(pyenv init - zsh)"
+        fi
+
+        # Make directory and cd into it
+        mkcd() {
+          mkdir -p "$1" && cd "$1"
+        }
+      ''
+    ];
   };
 
   programs.bash = {

@@ -18,6 +18,7 @@ in
       working-directory = "home";
       window-inherit-working-directory = false;
 
+      font-family = "SauceCodePro Nerd Font";
       font-size = 20;
 
       # Window padding & close behavior
@@ -32,6 +33,7 @@ in
     }
     // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
       macos-titlebar-style = "hidden";
+      macos-option-as-alt = true;
     }
     // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
       window-decoration = false;

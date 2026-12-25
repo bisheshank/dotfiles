@@ -6,6 +6,7 @@
     curl
     fastfetch
     fd
+    jq
     ranger
     ripgrep
     tokei

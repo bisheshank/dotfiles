@@ -8,10 +8,20 @@
     escapeTime = 0;
     secureSocket = false;
     mouse = true;
-    terminal = "screen-256color";
+    terminal = "tmux-256color";
     historyLimit = 5000;
 
     extraConfig = ''
+      # Truecolor, undercurl, focus events (for Neovim), and OSC 52 clipboard
+      set -as terminal-features ",xterm-ghostty:RGB,xterm-256color:RGB,*:usstyle"
+      set -g focus-events on
+      set -g set-clipboard on
+
+      # Vi copy-mode bindings
+      setw -g mode-keys vi
+      bind -T copy-mode-vi v send -X begin-selection
+      bind -T copy-mode-vi y send -X copy-selection-and-cancel
+
       # Activity monitoring
       setw -g monitor-activity on
       set -g visual-activity on
