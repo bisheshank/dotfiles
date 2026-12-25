@@ -7,8 +7,12 @@
     home = "/Users/home";
   };
 
-  # Ensure system-wide git is on PATH for root (needed by `sudo darwin-rebuild switch` without Xcode CLT)
-  environment.systemPackages = [ pkgs.git ];
+  # System-wide CLI + Intel macOS GUI apps (installed into /Applications/Nix Apps)
+  environment.systemPackages = with pkgs; [
+    aerospace
+    ghostty-bin
+    git
+  ];
 
   # Lix installer manages /etc/nix/nix.conf and nix-daemon on Intel macOS
   nix.enable = false;

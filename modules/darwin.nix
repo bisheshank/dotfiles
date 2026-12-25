@@ -57,7 +57,7 @@
           outer.right = 5
 
       [mode.main.binding]
-          alt-enter = 'exec-and-forget open -na /Applications/Ghostty.app'
+          alt-enter = 'exec-and-forget open -na Ghostty'
 
           alt-slash = 'layout tiles horizontal vertical'
           alt-comma = 'layout accordion horizontal vertical'
