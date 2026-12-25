@@ -11,7 +11,6 @@
   # Keep the laptop awake as a home server while letting the display sleep
   power = {
     restartAfterFreeze = true;
-    restartAfterPowerFailure = true;
     sleep = {
       computer = "never";
       display = 5;
