@@ -16,12 +16,29 @@
     wasmtime
   ];
 
-  programs.zsh.profileExtra = ''
-    # Homebrew (Apple Silicon)
-    if [ -x /opt/homebrew/bin/brew ]; then
-      eval "$(/opt/homebrew/bin/brew shellenv)"
-    fi
-  '';
+  programs.zsh = {
+    profileExtra = ''
+      # Homebrew (Apple Silicon)
+      if [ -x /opt/homebrew/bin/brew ]; then
+        eval "$(/opt/homebrew/bin/brew shellenv)"
+      fi
+    '';
+
+    # Print /etc/motd once on SSH logins, new terminal windows, and the initial
+    # pane of a fresh local tmux session (without spamming tmux splits/tabs)
+    loginExtra = ''
+      if [[ -o interactive && -r /etc/motd && -s /etc/motd ]]; then
+        if [[ -z ''${TMUX:-} ]]; then
+          command cat /etc/motd
+        elif [[ -z ''${SSH_CONNECTION:-}''${SSH_TTY:-}''${SSH_CLIENT:-} && "$(tmux display-message -t "$TMUX_PANE" -p '#{session_windows}:#{window_panes}' 2>/dev/null)" == "1:1" ]]; then
+          command cat /etc/motd
+        fi
+      fi
+    '';
+  };
+
+  # Suppress default macOS login MOTD so zsh prints /etc/motd cleanly once
+  home.file.".hushlogin".text = "";
 
   programs.ssh = {
     includes = [ "~/.colima/ssh_config" ];

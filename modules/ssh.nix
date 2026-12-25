@@ -13,6 +13,11 @@
         User = "home";
       };
 
+      mudkip = {
+        HostName = "mudkip";
+        User = "bisheshankc.aryal";
+      };
+
       "*" = {
         IdentityFile = "~/.ssh/id_ed25519";
         IdentitiesOnly = "yes";

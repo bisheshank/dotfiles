@@ -1,5 +1,15 @@
 { ... }:
 {
+  # Hostname
+  networking = {
+    computerName = "mudkip";
+    hostName = "mudkip";
+    localHostName = "mudkip";
+  };
+
+  # Egg Mudkip MOTD banner
+  environment.etc."motd".text = builtins.readFile ./mudkip;
+
   # Nix daemon settings
   nix = {
     settings = {

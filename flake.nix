@@ -126,6 +126,7 @@
           username = "bisheshankc.aryal";
           hostDir = ./hosts/macbook;
         };
+        mudkip = self.darwinConfigurations.macbook;
 
         macbook-intel = mkDarwinWith {
           darwinInput = nix-darwin-intel;
@@ -146,6 +147,7 @@
           host = ./hosts/macbook/home.nix;
         };
         "bisheshankc.aryal" = self.homeConfigurations.macbook;
+        mudkip = self.homeConfigurations.macbook;
 
         macbook-intel = mkHomeWith {
           pkgsInput = nixpkgs-intel;

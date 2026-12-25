@@ -9,7 +9,7 @@ Modular Nix configuration for macOS (`nix-darwin` + Home Manager), Linux desktop
 ├── flake.nix               # Inputs + darwinConfigurations & homeConfigurations
 ├── hosts/
 │   ├── macbook/
-│   │   ├── default.nix     # Apple Silicon MacBook specifics (Nix daemon, Homebrew casks)
+│   │   ├── default.nix     # Apple Silicon MacBook ("mudkip", Nix daemon, Homebrew casks)
 │   │   └── home.nix        # MacBook Home Manager config (base + darwin)
 │   ├── macbook-intel/
 │   │   ├── default.nix     # Intel MacBook ("ditto" home server, 26.05 pinned, Lix, no Homebrew)
@@ -50,7 +50,8 @@ sudo nix --extra-experimental-features 'nix-command flakes' run nix-darwin/maste
 Subsequent updates:
 
 ```bash
-sudo darwin-rebuild switch --flake ~/dev/dotfiles#macbook
+# Apple Silicon MacBook (mudkip):
+sudo darwin-rebuild switch --flake ~/dev/dotfiles#mudkip
 # Intel MacBook (ditto):
 sudo darwin-rebuild switch --flake ~/dev/dotfiles#ditto
 ```
